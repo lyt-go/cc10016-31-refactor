@@ -97,6 +97,12 @@ export async function checkDeviceLocations(deviceCode: string): Promise<any> {
   return await response.json()
 }
 
+export async function loadLocationQualityHistory(locationId: number): Promise<any> {
+  const response = await request(`/api/cross/locations/quality-history/${locationId}`)
+  if (!response.ok) throw new Error('位置质量处置记录读取失败')
+  return await response.json()
+}
+
 export async function createResearchFromGenetic(sampleId: number): Promise<any> {
   const response = await request(`/api/cross/research/from-genetic/${sampleId}`, { method: 'POST' })
   if (!response.ok) throw new Error('研究成果生成失败')

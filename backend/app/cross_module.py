@@ -203,40 +203,14 @@ def link_rescue_to_species(rescue_id: int) -> dict[str, Any]:
 
 
 def check_device_signal_for_locations(device_code: str) -> dict[str, Any]:
-    """检查设备信号状态，标注异常位置数据。"""
-    from app.store import store
-    device = None
-    for row in store.rows("tracking_device"):
-        if str(row.get("设备编号", "")) == device_code:
-            device = row
-            break
-    if not device:
-        return {"error": f"设备 {device_code} 不存在"}
+    """检查设备信号状态，标注异常位置数据。
 
-    device_status = str(device.get("status", ""))
-    battery = str(device.get("电池续航", ""))
+    写入统一交给位置质量处置（与人工清洗、标注共用同一判断），逐个点位在
+    处置锁内重读当前状态，不会用扫描开始时的快照覆盖现场端已完成的动作。
+    """
+    from app.services.location_quality import run_device_signal_check
 
-    locs = [
-        row for row in store.rows("location_record")
-        if str(row.get("设备编号", "")) == device_code
-    ]
-
-    abnormal_count = 0
-    for row in locs:
-        if device_status in ("已回收", "待部署") or "低" in battery:
-            row["status"] = "异常数据"
-            row["abnormal"] = True
-            row["pending"] = False
-            abnormal_count += 1
-
-    return {
-        "device_code": device_code,
-        "device_status": device_status,
-        "battery": battery,
-        "linked_locations": len(locs),
-        "marked_abnormal": abnormal_count,
-        "signal_issue": device_status in ("已回收", "待部署"),
-    }
+    return run_device_signal_check(device_code)
 
 
 def link_genetic_to_research(sample_id: int) -> dict[str, Any]:

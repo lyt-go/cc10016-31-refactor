@@ -21,6 +21,8 @@ class BaseModuleService:
         filters: dict[str, str] | None = None,
         keyword: str | None = None,
         status: str | None = None,
+        pending: bool = False,
+        abnormal: bool = False,
         page: int = 1,
         size: int = 20,
     ) -> tuple[list[dict[str, Any]], int]:
@@ -36,6 +38,11 @@ class BaseModuleService:
             rows = [row for row in rows if keyword.casefold() in str(row.get(field, "")).casefold()]
         if status:
             rows = [row for row in rows if row.get("status") == status]
+        # 明确按待处理/异常筛选时，返回的 items 与 total 使用同一批记录。
+        if pending:
+            rows = [row for row in rows if bool(row.get("pending"))]
+        if abnormal:
+            rows = [row for row in rows if bool(row.get("abnormal"))]
         total = len(rows)
         start = (page - 1) * size
         return rows[start:start + size], total

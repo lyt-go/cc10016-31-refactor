@@ -71,6 +71,17 @@ def check_locations_by_device(device_code: str):
     return result
 
 
+@router.get("/locations/quality-history/{location_id}")
+def get_location_quality_history(location_id: int):
+    """读取单个点位的位置质量处置流水，用于核对结果由哪次处理产生。"""
+    from app.services.location_quality import location_quality_history
+
+    history = location_quality_history(location_id)
+    if not history:
+        raise HTTPException(status_code=404, detail=f"位置数据 {location_id} 暂无质量处置记录")
+    return {"location_id": location_id, "dispositions": history}
+
+
 @router.post("/research/from-genetic/{sample_id}")
 def create_research_from_genetic(sample_id: int):
     """将遗传样本送检结果创建为研究成果。"""
